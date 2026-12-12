@@ -1,5 +1,4 @@
 using System.Text.Json;
-using SspQuickBooks.Application.Src.Constants;
 using SspQuickBooks.Application.Src.Dto;
 using SspQuickBooks.Application.Src.Interfaces;
 
@@ -7,25 +6,27 @@ namespace SspQuickBooks.Application.Src.UseCase;
 
 public sealed record HandleWebhookRequest(JsonElement Payload);
 internal sealed class HandleWebHookEventsUseCase(
-    IWebhookEventStore eventStore
-) : IUseCase<HandleWebhookRequest, EnqueueResult>
+    IWebhookEventStore eventStore,
+    IWebhookEventSignal signal
+) : IUseCase<HandleWebhookRequest>
 {
-    public async Task<EnqueueResult> ExecuteAsync(HandleWebhookRequest request, CancellationToken cancellationToken)
+    public async Task ExecuteAsync(HandleWebhookRequest request, CancellationToken cancellationToken)
     {
-        EnqueueResult res = WebHookDto.TryParse(request.Payload, out var webhook)
-        ? (await eventStore.TryCreateAsync(
-                    new NewWebhookEvent(
-                        webhook.EventId,
-                        webhook.Event,
-                        webhook.InstallationId,
-                        webhook.TimeStamp.UtcDateTime
-                    ),
-                    cancellationToken
-                )
-            ? EnqueueResult.Accepted
-            : EnqueueResult.Duplicate)
-        : EnqueueResult.InvalidPayload;
+        if (!WebHookDto.TryParse(request.Payload, out var webhook)
+            || webhook.Data.ValueKind != JsonValueKind.Object)
+            return;
 
-        return res;
+        var created = await eventStore.TryCreateAsync(
+            new NewWebhookEvent(
+                webhook.EventId,
+                webhook.Event,
+                webhook.InstallationId,
+                webhook.TimeStamp.UtcDateTime,
+                webhook.Data.GetRawText()
+            ),
+            cancellationToken
+        );
+
+        if (created) signal.Notify();
     }
 }
