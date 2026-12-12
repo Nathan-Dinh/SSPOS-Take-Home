@@ -20,7 +20,7 @@ builder.Services.AddOptions<ConnectionStringConfig>()
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
-builder.Services.AddHostedService<InstallationEventsWorker>();
+builder.Services.AddHostedService<WebhookEventsWorker>();
 
 var app = builder.Build();
 
