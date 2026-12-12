@@ -10,10 +10,10 @@ internal sealed class WebHookDto
 {
     [Required]
     [JsonPropertyName("event_id")]
-    public string EventId { get; set; } = String.Empty;
+    public string EventId { get; set; } = string.Empty;
     [Required]
     [JsonPropertyName("event")]
-    public string Event { get; set; } = String.Empty;
+    public string Event { get; set; } = string.Empty;
     [JsonIgnore]
     public EventType? EventType => EventConstants.MapEventToType.GetValueOrDefault(Event);
     [Required]
@@ -22,6 +22,9 @@ internal sealed class WebHookDto
     [Required]
     [JsonPropertyName("installation_id")]
     public int InstallationId { get; set; } = default;
+    [Required]
+    [JsonPropertyName("data")]
+    public JsonElement Data { get; set; }
 
     internal static bool TryParse(
         JsonElement payload,
@@ -41,31 +44,5 @@ internal sealed class WebHookDto
         }
 
         return webHookDto is not null;
-    }
-}
-
-internal sealed class WebhookDataDto<TData>
-{
-    [JsonPropertyName("data")]
-    public TData Data { get; set; } = default!;
-
-    internal static bool TryParse(
-        JsonElement payload,
-        [NotNullWhen(true)] out WebhookDataDto<TData>? webhookDataDto
-    )
-    {
-        webhookDataDto = null;
-        if (payload.ValueKind != JsonValueKind.Object)
-            return false;
-        try
-        {
-            webhookDataDto = payload.Deserialize<WebhookDataDto<TData>>();
-        }
-        catch (JsonException)
-        {
-            return false;
-        }
-
-        return webhookDataDto is not null && webhookDataDto.Data is not null;
     }
 }
