@@ -1,7 +1,7 @@
+using SspQuickBooks.Api.Src.Workers;
 using SspQuickBooks.Application.Src.DependencyInjection;
 using SspQuickBooks.Infrastructure.Src.Config;
 using SspQuickBooks.Infrastructure.Src.DependencyInjection;
-using SspQuickBooks.Presentation.Src.Workers;
 
 var builder = WebApplication.CreateBuilder(args);
 
