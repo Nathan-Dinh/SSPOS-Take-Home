@@ -17,10 +17,10 @@ public sealed class TestingController(IUseCase<PublishInternalEventsRequest> pub
         [FromBody] TriggerEndOfDaySummaryRequest request,
         CancellationToken cancellationToken)
     {
-        var due = new EndOfDaySummaryDueDto(request.InstallationId, request.LocationId, request.BusinessDate);
+        var generateSummary = new GenerateEndOfDaySummaryDto(request.InstallationId, request.LocationId, request.BusinessDate);
         await publishEvents.ExecuteAsync(
-            new PublishInternalEventsRequest([new InternalEvent(EventConstants.EndOfDaySummaryDue, due)]),
+            new PublishInternalEventsRequest([new InternalEvent(EventConstants.GenerateEndOfDaySummary, generateSummary)]),
             cancellationToken);
-        return Ok(due);
+        return Ok(generateSummary);
     }
 }
