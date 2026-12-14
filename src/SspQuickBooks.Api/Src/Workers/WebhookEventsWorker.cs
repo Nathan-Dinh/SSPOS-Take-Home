@@ -13,36 +13,21 @@ internal sealed class WebhookEventsWorker(
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            var processed = 0;
-            try
+            int processed;
+            using (var scope = scopeFactory.CreateScope())
             {
-                using var scope = scopeFactory.CreateScope();
                 var processEvents = scope.ServiceProvider
                     .GetRequiredService<IUseCase<ProcessWebhookEventsRequest, int>>();
                 processed = await processEvents.ExecuteAsync(
                     new ProcessWebhookEventsRequest(BatchSize),
                     stoppingToken);
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                return;
-            }
-            catch (Exception)
-            {
-            }
 
             var queueMightHaveMore = processed == BatchSize;
             if (queueMightHaveMore)
                 continue;
 
-            try
-            {
-                await signal.WaitAsync(IdleDelay, stoppingToken);
-            }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
+            await signal.WaitAsync(IdleDelay, stoppingToken);
         }
     }
 }
