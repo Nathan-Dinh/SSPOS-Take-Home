@@ -1,8 +1,11 @@
+using System.Net.Http.Headers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using SspQuickBooks.Application.Src.Interfaces;
 using SspQuickBooks.Infrastructure.Src.Config;
+using SspQuickBooks.Infrastructure.Src.Http;
 using SspQuickBooks.Infrastructure.Src.Persistence;
 using SspQuickBooks.Infrastructure.Src.Persistence.Stores;
 
@@ -10,8 +13,17 @@ namespace SspQuickBooks.Infrastructure.Src.DependencyInjection;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddOptions<SsposApiConfig>()
+            .Bind(configuration.GetSection("Ssp"))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<ConnectionStringConfig>()
+            .Bind(configuration.GetSection("ConnectionStrings"))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddDbContext<AppDbContext>((sp, o) =>
         {
@@ -19,6 +31,15 @@ public static class DependencyInjection
             o.UseSqlite(connectionStrings.Default);
         });
         services.AddScoped<IWebhookEventStore, WebhookEventStore>();
+        services.AddScoped<IInstallationStore, InstallationStore>();
+        services.AddScoped<ILocationStore, LocationStore>();
+        services.AddHttpClient<ISsposClient, SsposClient>((sp, client) =>
+        {
+            var ssposApi = sp.GetRequiredService<IOptions<SsposApiConfig>>().Value;
+            client.BaseAddress = new Uri(ssposApi.BaseUrl.TrimEnd('/') + "/");
+            client.DefaultRequestHeaders.Add("X-Plugin-Api-Key", ssposApi.ApiKey);
+            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        });
         return services;
     }
 }
