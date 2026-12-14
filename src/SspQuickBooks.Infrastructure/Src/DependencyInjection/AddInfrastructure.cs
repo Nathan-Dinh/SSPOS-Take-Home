@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<IWebhookEventStore, WebhookEventStore>();
         services.AddScoped<IInstallationStore, InstallationStore>();
         services.AddScoped<ILocationStore, LocationStore>();
+        services.AddScoped<IEndOfDaySummaryStore, EndOfDaySummaryStore>();
         services.AddHttpClient<ISsposClient, SsposClient>((sp, client) =>
         {
             var ssposApi = sp.GetRequiredService<IOptions<SsposApiConfig>>().Value;
