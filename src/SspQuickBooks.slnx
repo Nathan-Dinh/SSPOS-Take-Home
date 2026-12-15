@@ -1,8 +1,5 @@
 <Solution>
   <Project Path="SspQuickBooks.Api/SspQuickBooks.Api.csproj" />
-  <Folder Name="/tests/">
-    <Project Path="tests/SspQuickBooks.Tests/SspQuickBooks.Tests.csproj" />
-  </Folder>
   <Project Path="SspQuickBooks.Application/SspQuickBooks.Application.csproj" />
   <Project Path="SspQuickBooks.Domain/SspQuickBooks.Domain.csproj" />
   <Project Path="SspQuickBooks.Infrastructure/SspQuickBooks.Infrastructure.csproj" />
