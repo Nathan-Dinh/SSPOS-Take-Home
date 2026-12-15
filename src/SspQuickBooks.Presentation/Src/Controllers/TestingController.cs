@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using SspQuickBooks.Application.Src.Constants;
-using SspQuickBooks.Application.Src.Dto;
+using SspQuickBooks.Application.Src.Dto.Events;
 using SspQuickBooks.Application.Src.Interfaces;
+using SspQuickBooks.Application.Src.Interfaces.Messaging;
 using SspQuickBooks.Application.Src.UseCase;
 
 namespace SspQuickBooks.Presentation.Src.Controllers;
@@ -19,7 +20,7 @@ public sealed class TestingController(IUseCase<PublishInternalEventsRequest> pub
     {
         var generateSummary = new GenerateEndOfDaySummaryDto(request.InstallationId, request.LocationId, request.BusinessDate);
         await publishEvents.ExecuteAsync(
-            new PublishInternalEventsRequest([new InternalEvent(EventConstants.GenerateEndOfDaySummary, generateSummary)]),
+            new PublishInternalEventsRequest([new InternalEvent(InternalEventNames.GenerateEndOfDaySummary, generateSummary)]),
             cancellationToken);
         return Ok(generateSummary);
     }

@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using SspQuickBooks.Application.Src.Interfaces;
+using SspQuickBooks.Application.Src.Interfaces.Persistence;
 using SspQuickBooks.Domain.Src.Entities;
 
 namespace SspQuickBooks.Infrastructure.Src.Persistence.Stores;

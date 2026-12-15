@@ -1,4 +1,5 @@
 using SspQuickBooks.Application.Src.Interfaces;
+using SspQuickBooks.Application.Src.Interfaces.Messaging;
 using SspQuickBooks.Application.Src.UseCase;
 using static SspQuickBooks.Api.Src.Constants.WorkerConstants;
 

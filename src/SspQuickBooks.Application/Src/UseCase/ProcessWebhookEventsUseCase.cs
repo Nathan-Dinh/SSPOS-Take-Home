@@ -1,4 +1,6 @@
 using SspQuickBooks.Application.Src.Interfaces;
+using SspQuickBooks.Application.Src.Interfaces.Messaging;
+using SspQuickBooks.Application.Src.Interfaces.Persistence;
 namespace SspQuickBooks.Application.Src.UseCase;
 
 public sealed record ProcessWebhookEventsRequest(int BatchSize);

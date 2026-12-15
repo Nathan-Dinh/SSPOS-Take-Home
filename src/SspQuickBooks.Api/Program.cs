@@ -1,5 +1,5 @@
 using SspQuickBooks.Api.Src.Workers;
-using SspQuickBooks.Application.Src.DependencyInjection;
+using SspQuickBooks.Application.Src.Setup.DependencyInjection;
 using SspQuickBooks.Infrastructure.Src.Setup.DependencyInjection;
 using SspQuickBooks.Presentation.Src.Setup.DependencyInjection;
 

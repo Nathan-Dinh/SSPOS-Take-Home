@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
-using SspQuickBooks.Application.Src.Dto;
-using SspQuickBooks.Application.Src.Interfaces;
+using SspQuickBooks.Application.Src.Dto.Sspos;
+using SspQuickBooks.Application.Src.Interfaces.External;
 using static SspQuickBooks.Infrastructure.Src.Constants.SsposConstants;
 
 namespace SspQuickBooks.Infrastructure.Src.Http.Client;

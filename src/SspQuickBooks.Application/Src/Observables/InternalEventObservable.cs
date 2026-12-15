@@ -1,4 +1,5 @@
-using SspQuickBooks.Application.Src.Interfaces;
+using SspQuickBooks.Application.Src.Interfaces.Messaging;
+
 
 namespace SspQuickBooks.Application.Src.Observables;
 

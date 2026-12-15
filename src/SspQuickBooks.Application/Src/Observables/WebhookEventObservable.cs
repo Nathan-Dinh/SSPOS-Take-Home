@@ -1,5 +1,6 @@
-using SspQuickBooks.Application.Src.Interfaces;
 using SspQuickBooks.Domain.Src.Entities;
+using SspQuickBooks.Application.Src.Interfaces.Messaging;
+using SspQuickBooks.Application.Src.Interfaces.Persistence;
 
 namespace SspQuickBooks.Application.Src.Observables;
 
