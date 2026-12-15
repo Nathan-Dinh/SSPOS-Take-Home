@@ -1,14 +1,27 @@
+using SspQuickBooks.Domain.Src.Entities;
+
 namespace SspQuickBooks.Application.Src.Interfaces;
 
 public sealed record NewWebhookEvent(
     string EventId,
-    string EventType,
+    WebhookEventType EventType,
     int InstallationId,
-    DateTime EventTimestampUtc
+    DateTime EventTimestampUtc,
+    string Data
+);
+
+public sealed record PendingWebhookEvent(
+    string EventId,
+    WebhookEventType EventType,
+    string Data
 );
 
 public interface IWebhookEventStore
 {
+    Task<IReadOnlyList<PendingWebhookEvent>> GetPendingAsync(
+        IReadOnlyCollection<WebhookEventType> eventTypes,
+        int limit,
+        CancellationToken cancellationToken);
     Task<bool> TryCreateAsync(NewWebhookEvent newEvent, CancellationToken cancellationToken);
     Task<bool> TryRetryAsync(string eventId, CancellationToken cancellationToken);
     Task<bool> MarkProcessedAsync(string eventId, CancellationToken cancellationToken);

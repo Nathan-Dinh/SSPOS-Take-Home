@@ -23,7 +23,7 @@ internal sealed class WebhookEventSignal : IWebhookEventSignal
             await channel.Reader.WaitToReadAsync(timeoutCts.Token);
             channel.Reader.TryRead(out _);
         }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
         }
     }

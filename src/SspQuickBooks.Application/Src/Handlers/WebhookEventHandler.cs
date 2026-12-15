@@ -2,13 +2,14 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using SspQuickBooks.Application.Src.Extensions;
 using SspQuickBooks.Application.Src.Interfaces;
+using SspQuickBooks.Domain.Src.Entities;
 
-namespace SspQuickBooks.Application.Src.Handlers.Events;
+namespace SspQuickBooks.Application.Src.Handlers;
 
 internal abstract class WebhookEventHandler<TData>(IServiceScopeFactory scopeFactory) : IWebhookEventObserver
     where TData : class
 {
-    public abstract string EventType { get; }
+    public abstract WebhookEventType EventType { get; }
 
     protected abstract Task HandleAsync(TData data, IServiceProvider services, CancellationToken cancellationToken);
 

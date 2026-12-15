@@ -484,3 +484,6 @@ $RECYCLE.BIN/
 # ---
 
 appsettings.*.json
+
+# tester.sh runtime files (PID, logs)
+_scripts/.run/

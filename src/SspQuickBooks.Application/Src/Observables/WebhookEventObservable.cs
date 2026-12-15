@@ -1,14 +1,12 @@
 using SspQuickBooks.Application.Src.Interfaces;
+using SspQuickBooks.Domain.Src.Entities;
 
 namespace SspQuickBooks.Application.Src.Observables;
 
 internal sealed class WebhookEventObservable(IEnumerable<IWebhookEventObserver> observers) : IWebhookEventObservable
 {
-    private readonly ILookup<string, IWebhookEventObserver> observersByType =
-        observers.ToLookup(observer => observer.EventType);
-
-    public IReadOnlyCollection<string> EventTypes => [.. observersByType.Select(group => group.Key)];
-
+    private readonly ILookup<WebhookEventType, IWebhookEventObserver> observersByType = observers.ToLookup(observer => observer.EventType);
+    public IReadOnlyCollection<WebhookEventType> EventTypes => [.. observersByType.Select(group => group.Key)];
     public async Task PublishAsync(IReadOnlyList<PendingWebhookEvent> events, CancellationToken cancellationToken)
     {
         foreach (var webhookEvent in events)

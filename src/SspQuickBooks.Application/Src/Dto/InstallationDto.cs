@@ -12,10 +12,10 @@ internal sealed class InstallationCreatedDto
     public int PluginId { get; set; }
     [JsonRequired]
     [JsonPropertyName("organization_id")]
-    public int OrganizationId { get; set; }
+    public int? OrganizationId { get; set; }
     [JsonRequired]
     [JsonPropertyName("location_id")]
-    public int LocationId { get; set; }
+    public int? LocationId { get; set; }
     [JsonPropertyName("is_trial")]
     public bool IsTrial { get; set; }
     [JsonPropertyName("trial_ends_at")]
@@ -30,7 +30,7 @@ internal sealed class InstallationRemovedDto
     [JsonPropertyName("plugin_id")]
     public int PluginId { get; set; }
     [JsonPropertyName("organization_id")]
-    public int OrganizationId { get; set; }
+    public int? OrganizationId { get; set; }
     [JsonPropertyName("location_id")]
-    public int LocationId { get; set; }
+    public int? LocationId { get; set; }
 }

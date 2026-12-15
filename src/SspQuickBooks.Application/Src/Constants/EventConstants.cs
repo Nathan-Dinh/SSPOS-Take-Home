@@ -1,10 +1,6 @@
-namespace SspQuickBooks.Application.Src.Constants;
+using SspQuickBooks.Domain.Src.Entities;
 
-internal enum EventType
-{
-    InstallationCreated,
-    InstallationRemoved
-}
+namespace SspQuickBooks.Application.Src.Constants;
 
 public static class EventConstants
 {
@@ -12,9 +8,9 @@ public static class EventConstants
     public const string InstallationRemoved = "installation.removed";
     public const string GenerateEndOfDaySummary = "end_of_day_summary.generate";
 
-    internal static readonly Dictionary<string, EventType?> MapEventToType = new()
+    internal static readonly Dictionary<string, WebhookEventType> MapEventToType = new()
     {
-        [InstallationCreated] = EventType.InstallationCreated,
-        [InstallationRemoved] = EventType.InstallationRemoved,
+        [InstallationCreated] = WebhookEventType.InstallationCreated,
+        [InstallationRemoved] = WebhookEventType.InstallationRemoved,
     };
 }

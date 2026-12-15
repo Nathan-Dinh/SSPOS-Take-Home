@@ -6,6 +6,18 @@ namespace SspQuickBooks.Infrastructure.Src.Persistence.Stores;
 
 internal sealed class WebhookEventStore(AppDbContext db) : IWebhookEventStore
 {
+    public async Task<IReadOnlyList<PendingWebhookEvent>> GetPendingAsync(
+        IReadOnlyCollection<WebhookEventType> eventTypes,
+        int limit,
+        CancellationToken cancellationToken
+    ) => await db.WebhookDeliveries
+        .AsNoTracking()
+        .Where(e => eventTypes.Contains(e.EventType) && e.Status == WebhookStatus.Processing)
+        .Where(e => !db.WebhookDeliveries.Any(n => n.EventId == e.EventId && n.Sequence > e.Sequence))
+        .OrderBy(e => e.EventTimestampUtc)
+        .Take(limit)
+        .Select(e => new PendingWebhookEvent(e.EventId, e.EventType, e.Data))
+        .ToListAsync(cancellationToken);
     public Task<bool> TryCreateAsync(
         NewWebhookEvent newEvent,
         CancellationToken cancellationToken
@@ -49,6 +61,7 @@ internal sealed class WebhookEventStore(AppDbContext db) : IWebhookEventStore
             EventType = latest?.EventType ?? newEvent!.EventType,
             InstallationId = latest?.InstallationId ?? newEvent!.InstallationId,
             EventTimestampUtc = latest?.EventTimestampUtc ?? newEvent!.EventTimestampUtc,
+            Data = latest?.Data ?? newEvent!.Data,
             Sequence = sequence,
             Status = to,
             CreatedAtUtc = now,

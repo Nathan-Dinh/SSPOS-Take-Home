@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using SspQuickBooks.Application.Src.Constants;
+using SspQuickBooks.Domain.Src.Entities;
 
 namespace SspQuickBooks.Application.Src.Dto;
 
@@ -15,7 +16,8 @@ internal sealed class WebHookDto
     [JsonPropertyName("event")]
     public string Event { get; set; } = string.Empty;
     [JsonIgnore]
-    public EventType? EventType => EventConstants.MapEventToType.GetValueOrDefault(Event);
+    public WebhookEventType? EventType =>
+        EventConstants.MapEventToType.TryGetValue(Event, out var type) ? type : null;
     [Required]
     [JsonPropertyName("timestamp")]
     public DateTimeOffset TimeStamp { get; set; }

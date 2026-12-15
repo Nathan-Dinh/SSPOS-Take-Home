@@ -1,7 +1,6 @@
 namespace SspQuickBooks.Domain.Src.Entities;
 
 public enum InstallationStatus { Active, Removed }
-
 public sealed class Installation
 {
     public required int InstallationId { get; init; }

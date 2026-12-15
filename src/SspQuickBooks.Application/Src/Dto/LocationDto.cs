@@ -10,8 +10,9 @@ public sealed class LocationDto
     [JsonRequired]
     [JsonPropertyName("organization_id")]
     public int OrganizationId { get; set; }
+    [JsonRequired]
     [JsonPropertyName("timezone")]
-    public string? TimeZone { get; set; }
+    public string TimeZone { get; set; } = string.Empty;
     [JsonRequired]
     [JsonPropertyName("updated_at")]
     public DateTimeOffset UpdatedAt { get; set; }

@@ -13,13 +13,14 @@ internal sealed class HandleWebHookEventsUseCase(
     public async Task ExecuteAsync(HandleWebhookRequest request, CancellationToken cancellationToken)
     {
         if (!WebHookDto.TryParse(request.Payload, out var webhook)
+            || webhook.EventType is not { } eventType
             || webhook.Data.ValueKind != JsonValueKind.Object)
             return;
 
         var created = await eventStore.TryCreateAsync(
             new NewWebhookEvent(
                 webhook.EventId,
-                webhook.Event,
+                eventType,
                 webhook.InstallationId,
                 webhook.TimeStamp.UtcDateTime,
                 webhook.Data.GetRawText()
