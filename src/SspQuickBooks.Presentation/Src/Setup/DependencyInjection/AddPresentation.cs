@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using SspQuickBooks.Presentation.Src.Config;
+using SspQuickBooks.Presentation.Src.Setup.Config;
 
-namespace SspQuickBooks.Presentation.Src.DependencyInjection;
+namespace SspQuickBooks.Presentation.Src.Setup.DependencyInjection;
 
 public static class DependencyInjection
 {

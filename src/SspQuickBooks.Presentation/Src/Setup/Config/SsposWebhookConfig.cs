@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SspQuickBooks.Presentation.Src.Config;
+namespace SspQuickBooks.Presentation.Src.Setup.Config;
 
 public sealed class SsposWebhookConfig
 {

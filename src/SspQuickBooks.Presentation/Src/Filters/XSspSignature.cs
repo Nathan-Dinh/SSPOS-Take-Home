@@ -2,10 +2,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Options;
-using SspQuickBooks.Presentation.Src.Config;
+using SspQuickBooks.Presentation.Src.Setup.Config;
 using SspQuickBooks.Presentation.Src.Utils;
 
-namespace SspQuickBooks.Presentation.Src.Annotation;
+namespace SspQuickBooks.Presentation.Src.Filters;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
 internal sealed class XSspSignatureAttribute : TypeFilterAttribute<XSspSignatureFilter>;
