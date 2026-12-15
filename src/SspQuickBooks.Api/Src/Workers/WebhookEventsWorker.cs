@@ -16,16 +16,12 @@ internal sealed class WebhookEventsWorker(
             int processed;
             using (var scope = scopeFactory.CreateScope())
             {
-                var processEvents = scope.ServiceProvider
-                    .GetRequiredService<IUseCase<ProcessWebhookEventsRequest, int>>();
-                processed = await processEvents.ExecuteAsync(
-                    new ProcessWebhookEventsRequest(BatchSize),
-                    stoppingToken);
+                var processEvents = scope.ServiceProvider.GetRequiredService<IUseCase<ProcessWebhookEventsRequest, int>>();
+                processed = await processEvents.ExecuteAsync(new ProcessWebhookEventsRequest(BatchSize), stoppingToken);
             }
 
             var queueMightHaveMore = processed == BatchSize;
-            if (queueMightHaveMore)
-                continue;
+            if (queueMightHaveMore) continue;
 
             await signal.WaitAsync(IdleDelay, stoppingToken);
         }
