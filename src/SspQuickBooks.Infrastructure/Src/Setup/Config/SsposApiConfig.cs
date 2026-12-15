@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SspQuickBooks.Infrastructure.Src.Config;
+namespace SspQuickBooks.Infrastructure.Src.Setup.Config;
 
 public sealed class SsposApiConfig
 {

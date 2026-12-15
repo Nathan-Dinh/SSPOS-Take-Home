@@ -4,12 +4,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using SspQuickBooks.Application.Src.Interfaces;
-using SspQuickBooks.Infrastructure.Src.Config;
+using SspQuickBooks.Infrastructure.Src.Setup.Config;
 using SspQuickBooks.Infrastructure.Src.Http.Client;
 using SspQuickBooks.Infrastructure.Src.Persistence;
 using SspQuickBooks.Infrastructure.Src.Persistence.Stores;
 
-namespace SspQuickBooks.Infrastructure.Src.DependencyInjection;
+namespace SspQuickBooks.Infrastructure.Src.Setup.DependencyInjection;
 
 public static class DependencyInjection
 {
