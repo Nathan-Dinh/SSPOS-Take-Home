@@ -1,7 +1,6 @@
 using SspQuickBooks.Application.Src.Interfaces;
 using SspQuickBooks.Application.Src.Interfaces.Messaging;
 using SspQuickBooks.Application.Src.UseCase;
-using static SspQuickBooks.Api.Src.Constants.WorkerConstants;
 
 namespace SspQuickBooks.Api.Src.Workers;
 
@@ -10,6 +9,9 @@ internal sealed class WebhookEventsWorker(
     IWebhookEventSignal signal
 ) : BackgroundService
 {
+    private const int BatchSize = 50;
+    private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(5);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
