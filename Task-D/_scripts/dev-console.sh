@@ -2,7 +2,7 @@
 # Terminal tool for local testing: set up user-secrets, start the API,
 # and send signed mock webhooks to any URL (localhost, ngrok or custom).
 #
-# Usage: Task-D/_scripts/tester.sh          (TARGET_URL env overrides the default target)
+# Usage: Task-D/_scripts/dev-console.sh          (TARGET_URL env overrides the default target)
 set -uo pipefail
 
 SRC_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -205,7 +205,7 @@ start_api() {
     return
   fi
 
-  # Runs detached from the terminal, so quitting the tester leaves the API running.
+  # Runs detached from the terminal, so quitting the dev console leaves the API running.
   nohup dotnet run --no-build --project "$API_PROJECT" >> "$LOG_FILE" 2>&1 < /dev/null &
   echo $! > "$PID_FILE"
 
@@ -292,7 +292,7 @@ webhook_test_page() {
 
 main_menu() {
   echo
-  echo "  ${BOLD}SSP QuickBooks tester${RESET}"
+  echo "  ${BOLD}SSPPOS Task-D dev console${RESET}"
   echo "  API:     $(api_status)"
   echo "  Secrets: Ssp:Webhook $(mask "$WEBHOOK_SECRET")  Ssp:ApiKey $(mask "$API_KEY")  ConnectionStrings:Default $(mask "$CONNECTION_STRING")"
   echo
