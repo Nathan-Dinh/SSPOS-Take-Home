@@ -16,11 +16,10 @@ internal sealed class HandleWebhookUseCase(
     public async Task ExecuteAsync(HandleWebhookRequest request, CancellationToken cancellationToken)
     {
         if (!WebhookDto.TryParse(request.Payload, out var webhook)
-            || webhook.EventType is not { } eventType
-            || webhook.Data.ValueKind != JsonValueKind.Object)
+            || webhook.EventType is not { } eventType)
             return;
 
-        var created = await eventStore.TryCreateAsync(
+        if (await eventStore.TryCreateAsync(
             new NewWebhookEvent(
                 webhook.EventId,
                 eventType,
@@ -28,10 +27,7 @@ internal sealed class HandleWebhookUseCase(
                 webhook.TimeStamp.UtcDateTime,
                 webhook.Data.GetRawText()
             ),
-            cancellationToken
-        );
-
-        if (created) signal.Notify();
+            cancellationToken)) signal.Notify();
     }
 }
 
