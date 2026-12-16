@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="SSPPOS-Task-D.Api/SSPPOS-Task-D.Api.csproj" />
+  <Project Path="SSPPOS-Task-D.Application/SSPPOS-Task-D.Application.csproj" />
+  <Project Path="SSPPOS-Task-D.Domain/SSPPOS-Task-D.Domain.csproj" />
+  <Project Path="SSPPOS-Task-D.Infrastructure/SSPPOS-Task-D.Infrastructure.csproj" />
+  <Project Path="SSPPOS-Task-D.Presentation/SSPPOS-Task-D.Presentation.csproj" />
+</Solution>

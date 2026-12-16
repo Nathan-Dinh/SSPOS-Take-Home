@@ -10,17 +10,17 @@ The goal is to eliminate manual bookkeeping and help restaurant owners keep thei
 
 ## Envoirment
 ```
-dotnet user-secrets set "Ssp:ApiKey" "<API_KEY>" --project src/SspQuickBooks.Api
-dotnet user-secrets set "Ssp:Webhook" "<API_KEY>" --project src/SspQuickBooks.Api
-dotnet user-secrets set "ConnectionStrings:Default" "Data Source=sspquickbooks.db" --project SspQuickBooks.Api
+dotnet user-secrets set "Ssp:ApiKey" "<API_KEY>" --project Task-D/SSPPOS-Task-D.Api
+dotnet user-secrets set "Ssp:Webhook" "<API_KEY>" --project Task-D/SSPPOS-Task-D.Api
+dotnet user-secrets set "ConnectionStrings:Default" "Data Source=sspquickbooks.db" --project SSPPOS-Task-D.Api
 ```
 
 ```
-dotnet user-secrets list   --project SspQuickBooks.Api        # show all
-dotnet user-secrets remove "Ssp:Webhook" --project src/SspQuickBooks.Api
-dotnet user-secrets remove "Ssp:ApiKey" --project src/SspQuickBooks.Api
-dotnet user-secrets remove "<KEY>" --project SspQuickBooks.Api
-dotnet user-secrets clear  --project SspQuickBooks.Api        # remove all
+dotnet user-secrets list   --project SSPPOS-Task-D.Api        # show all
+dotnet user-secrets remove "Ssp:Webhook" --project Task-D/SSPPOS-Task-D.Api
+dotnet user-secrets remove "Ssp:ApiKey" --project Task-D/SSPPOS-Task-D.Api
+dotnet user-secrets remove "<KEY>" --project SSPPOS-Task-D.Api
+dotnet user-secrets clear  --project SSPPOS-Task-D.Api        # remove all
 ```
 
 ---

@@ -1,7 +1,0 @@
-<Solution>
-  <Project Path="SspQuickBooks.Api/SspQuickBooks.Api.csproj" />
-  <Project Path="SspQuickBooks.Application/SspQuickBooks.Application.csproj" />
-  <Project Path="SspQuickBooks.Domain/SspQuickBooks.Domain.csproj" />
-  <Project Path="SspQuickBooks.Infrastructure/SspQuickBooks.Infrastructure.csproj" />
-  <Project Path="SspQuickBooks.Presentation/SspQuickBooks.Presentation.csproj" />
-</Solution>
