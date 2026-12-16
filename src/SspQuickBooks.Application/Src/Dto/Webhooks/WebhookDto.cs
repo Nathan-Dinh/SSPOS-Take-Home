@@ -44,6 +44,12 @@ internal sealed class WebhookDto
             return false;
         }
 
-        return webhookDto is not null;
+        if (webhookDto is not { Data.ValueKind: JsonValueKind.Object })
+        {
+            webhookDto = null;
+            return false;
+        }
+
+        return true;
     }
 }
