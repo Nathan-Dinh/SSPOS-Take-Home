@@ -487,3 +487,5 @@ appsettings.*.json
 
 # dev-console.sh runtime files (PID, logs)
 _scripts/.run/
+
+*.db
