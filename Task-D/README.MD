@@ -106,6 +106,7 @@ It checks your tools, secrets, database and ngrok first. For anything missing it
 2. **Set up secrets:** enter the webhook secret and API key, which aren't shown as you type. Press Enter to keep the default connection string, `Data Source=sspquickbooks.db`.
 3. **Set up database:** creates the SQLite database in `SSPPOS-Task-D.Api/`.
 4. **Set up ngrok** (optional): paste your ngrok authtoken, and a reserved URL if you have one.
+5. **Rebuild database:** deletes the database and creates it again from the migrations. Use it after a schema change or to start from empty. It asks before deleting anything, and stops the API first if it's running.
 
 ### 3. Start everything (option 1)
 

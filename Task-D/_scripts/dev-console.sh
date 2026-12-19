@@ -409,6 +409,44 @@ setup_database() {
   fi
 }
 
+# Deletes the database and creates it again from the migrations. All data is lost.
+rebuild_database() {
+  echo
+  echo "  ${BOLD}Rebuild database${RESET}"
+  if ! ef_installed; then
+    echo "  ${RED}dotnet-ef is not installed.${RESET} Install it from Config > Install tools, or with: $EF_INSTALL_HINT"
+    return
+  fi
+  if [[ -z $CONNECTION_STRING ]]; then
+    echo "  ${RED}ConnectionStrings:Default is not set. Run Config > Set up secrets first.${RESET}"
+    return
+  fi
+
+  local reply
+  echo "  This deletes every installation, webhook event and summary in $(db_status)"
+  read -r -p "  Delete the database and create it again? [y/N] " reply
+  [[ $reply == [yY]* ]] || { echo "  Cancelled."; return; }
+
+  # The running API holds the SQLite file open, so stop it first.
+  if api_pid > /dev/null; then
+    read -r -p "  The API is running and must be stopped first. Stop it? [y/N] " reply
+    [[ $reply == [yY]* ]] || { echo "  Cancelled."; return; }
+    stop_api
+  fi
+
+  echo "  Deleting the database..."
+  local out file
+  if ! out=$(run_ef database drop --force 2>&1); then
+    echo "  ${RED}Deleting the database failed:${RESET}"
+    tail -n 20 <<< "$out" | sed 's/^/    /'
+    return
+  fi
+  # SQLite's side files can outlive the database file.
+  if file=$(db_path); then rm -f "$file-wal" "$file-shm" "$file-journal"; fi
+
+  setup_database
+}
+
 # ---------- startup checks ----------
 
 startup_checks() {
@@ -1094,6 +1132,7 @@ config_page() {
     echo "  2) Set up secrets"
     echo "  3) Set up database"
     echo "  4) Set up ngrok"
+    echo "  5) Rebuild database  ${DIM}deletes all data${RESET}"
     echo "  b) Back"
     read -r -p "  > " choice || exit 0
     case $choice in
@@ -1101,6 +1140,7 @@ config_page() {
       2) setup_secrets ;;
       3) setup_database ;;
       4) setup_ngrok ;;
+      5) rebuild_database ;;
       b|B) return ;;
       *) echo "  ${RED}Unknown option.${RESET}" ;;
     esac
