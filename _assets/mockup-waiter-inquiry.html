@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Orders mockup: guest inquiry about an 86'd item</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 32px 36px; background: #fff; color: #111827; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  h1 { margin: 0; font-size: 24px; }
+  .sub { color: #6b7280; font-size: 15px; margin: 6px 0 24px; }
+  .waiting { border: 1.5px solid #f5b400; border-radius: 12px; padding: 22px 24px; }
+  .waiting-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .waiting-head h2 { margin: 0; font-size: 18px; }
+  .badge { background: #f59e0b; color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; width: 22px; height: 22px; display: grid; place-items: center; }
+  .head-right { margin-left: auto; display: flex; gap: 16px; align-items: center; font-size: 14px; }
+  .source { border: 1px solid #d1d5db; border-radius: 6px; padding: 6px 12px; color: #9ca3af; width: 110px; }
+  .order { border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px 18px; }
+  .order-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .name { font-weight: 700; font-size: 16px; }
+  .meta { color: #6b7280; font-size: 14px; margin: 4px 0 8px; }
+  .chip { display: inline-block; border: 1px solid #d1d5db; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+  .inq-flag { background: #dc2626; color: #fff; font-size: 13px; font-weight: 600; border-radius: 4px; padding: 6px 10px; }
+
+  .line { display: flex; justify-content: space-between; font-size: 15px; padding: 8px 0; }
+  .line.out .label { color: #6b7280; text-decoration: line-through; }
+  .line.out .price { color: #9ca3af; text-decoration: line-through; }
+  .tag86 { background: #fee2e2; color: #b91c1c; font-size: 12px; font-weight: 700; border-radius: 4px; padding: 2px 7px; margin-left: 8px; text-decoration: none; display: inline-block; }
+
+  .inquiry { background: #fff7ed; border: 1.5px solid #fb923c; border-radius: 8px; padding: 12px 14px; margin: 4px 0 10px; display: flex; align-items: center; gap: 14px; }
+  .inquiry .icon { width: 30px; height: 30px; border-radius: 50%; background: #fb923c; color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .inquiry .text { font-size: 14px; line-height: 1.4; }
+  .inquiry .text b { display: block; font-size: 15px; }
+  .inquiry .actions { margin-left: auto; display: flex; gap: 8px; }
+  .btn { border-radius: 6px; padding: 9px 16px; font-size: 14px; font-weight: 600; border: 1px solid #d1d5db; background: #fff; }
+  .btn.orange { background: #f97316; color: #fff; border-color: #f97316; }
+  .btn.dark { background: #111827; color: #fff; border-color: #111827; }
+
+  .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; border-top: 1px solid #e5e7eb; margin-top: 8px; padding-top: 14px; }
+  .ready { font-size: 12px; color: #374151; margin: 18px 0 6px; }
+  .bottom { display: flex; gap: 8px; align-items: center; }
+  .input { border: 1px solid #d1d5db; border-radius: 6px; padding: 9px 12px; color: #9ca3af; width: 96px; font-size: 14px; }
+  .new { position: relative; }
+  .new-label { position: absolute; right: -6px; top: -12px; background: #2563eb; color: #fff; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 2px 6px; }
+</style>
+</head>
+<body>
+  <h1>Orders</h1>
+  <p class="sub">All orders for this location</p>
+
+  <div class="waiting">
+    <div class="waiting-head">
+      <h2>Online orders waiting</h2>
+      <span class="badge">1</span>
+      <div class="head-right"><span class="source">Source</span><span>🔕 Sound off</span></div>
+    </div>
+
+    <div class="order">
+      <div class="order-top">
+        <div>
+          <div class="name">Guest &nbsp;BAMZN3KT</div>
+          <div class="meta">Website</div>
+          <span class="chip">Pay at restaurant</span>
+        </div>
+        <span class="inq-flag">Guest is asking about an item</span>
+      </div>
+
+      <div style="margin-top:14px">
+        <div class="line out"><span><span class="label">1 × Classic Smash Burger</span><span class="tag86">86'd</span></span><span class="price">44.00</span></div>
+
+        <div class="inquiry new">
+          <span class="new-label">NEW</span>
+          <div class="icon">?</div>
+          <div class="text"><b>Can the kitchen still make the Classic Smash Burger?</b>The guest asked instead of replacing it. Override to keep it in the order.</div>
+          <div class="actions">
+            <span class="btn dark">Override</span>
+          </div>
+        </div>
+
+        <div class="line"><span>1 × Fries</span><span>8.00</span></div>
+      </div>
+
+      <div class="total"><span>Total</span><span>9.04</span></div>
+
+      <div class="ready">Ready in (min)</div>
+      <div class="bottom">
+        <span class="input">default</span>
+        <span class="btn orange">Accept</span>
+        <span class="btn">Turn down</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

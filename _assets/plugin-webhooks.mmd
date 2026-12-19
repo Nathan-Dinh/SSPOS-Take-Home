@@ -1,0 +1,17 @@
+flowchart LR
+    P(["SSPPOS sends<br/>a webhook"]) --> V["Signature<br/>valid?"]
+    V -->|"No"| X(["Rejected<br/>(401)"])
+    V -->|"Yes"| E["Store event,<br/>dedupe by<br/>EventId"]
+    E -->|"200 OK"| B["Worker picks<br/>it up later"]
+    B --> T["Event<br/>type?"]
+    T -->|"created"| I1["Save installation<br/>+ time zone"]
+    T -->|"removed"| I2["Mark installation<br/>Removed"]
+    I1 --> D1(["Event marked<br/>Processed"])
+    I2 --> D1
+
+    classDef new fill:#e6f4ea,stroke:#2e7d32,color:#000
+    classDef decision fill:#fbfbf8,stroke:#14213d,stroke-dasharray:6 4,color:#000
+    classDef pain fill:#fde8e8,stroke:#c0392b,color:#000
+    class E,B,I1,I2 new
+    class V,T decision
+    class X pain

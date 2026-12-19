@@ -1,0 +1,9 @@
+flowchart LR
+    G(["Generate event<br/>published"]) --> O["Fetch PAID orders<br/>since the date,<br/>paged"]
+    O --> C["Keep orders<br/>before the<br/>local cutoff"]
+    C --> S["Sum the<br/>totals"]
+    S --> U["Upsert the<br/>summary row"]
+    U --> D2(["Summary<br/>saved"])
+
+    classDef new fill:#e6f4ea,stroke:#2e7d32,color:#000
+    class O,C,S,U new
