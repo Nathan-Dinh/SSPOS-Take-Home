@@ -68,6 +68,21 @@ style: |
   .key.new { background: #e6f4ea; border-color: #2e7d32; }
   .key.decision { background: #fbfbf8; border: 2px dashed #14213d; }
   section.wide blockquote { margin-top: 28px; }
+  section.mock h2 { margin-bottom: 16px; }
+  .mockrow { display: flex; gap: 40px; align-items: center; }
+  .mockrow img { height: 500px; border-radius: 8px; }
+  .mockrow .steps p { margin: 0 0 22px; font-size: 24px; line-height: 1.4; }
+  img.wide-mock { display: block; height: 430px; margin: 0 auto 18px; border: 1px solid #e5e7eb; border-radius: 8px; }
+  .pairs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 28px 28px; align-items: stretch; margin-top: 28px; }
+  .pairs .card { padding: 22px 28px; }
+  .pairs code { white-space: nowrap; }
+  .pairs .card h3 { margin: 0 0 12px; font-size: 30px; }
+  .pairs .card p { margin: 0; font-size: 24px; line-height: 1.4; }
+  .card.problem { background: #fde8e8; }
+  .card.problem h3 { color: #b91c1c; }
+  .card.fix { background: #e8f3ec; }
+  .card.fix h3 { color: #2e7d32; }
+  .arrow-big { align-self: center; font-size: 36px; color: #4a5568; }
   .flow { display: flex; align-items: center; gap: 8px; margin: 6px 0 22px; }
   .step { flex: 1; background: #eef0f3; border: 2px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 19px; text-align: center; line-height: 1.25; }
   .step.decision { border-style: dashed; border-color: #14213d; }
@@ -77,6 +92,8 @@ style: |
   section.lead { background: #14213d; color: #e5e7eb; }
   section.lead h1, section.lead h2, section.lead strong { color: #fbfbf8; }
   section.lead h3 { color: #f59e0b; }
+  section.lead a { color: #fbbf24; }
+  section.lead .small { color: #cbd5e1; }
 ---
 
 <!-- _class: lead -->
@@ -94,15 +111,15 @@ Track A (Development) · Track D (Build a plugin)
 
 ## Agenda: 15 minutes
 
-| Time | Part |
-|---|---|
-| 3 min | **Part 1:** What I noticed using SSPPOS |
-| 6 min | **Track A:** When an 86'd dish is already in a guest's order |
-| 6 min | **Track D:** End-of-day sales summary plugin |
-| — | How I used AI |
+| Time | Part | What's covered |
+|---|---|---|
+| 3 min | **Part 1:** What I noticed using SSPPOS | What worked, what confused me |
+| 6 min | **Track A:** When an 86'd dish is already in a guest's order | The gap, the new flow, what changes, after launch |
+| 6 min | **Track D:** End-of-day sales summary plugin | Overview, how it works, demo, SDK feedback, what's next |
+| — | How I used AI, then your questions | |
 
 <!--
-Keep Part 1 to 3 minutes. Track A and Track D get about 6 minutes each.
+Keep Part 1 to 3 minutes. Track A and Track D get about 6 minutes each. Track D now ends with SDK feedback and what's next for the plugin, so keep those two slides short.
 -->
 
 ---
@@ -380,59 +397,80 @@ So most of what this feature needs already exists. Add-ons have no is_available,
 
 ---
 
-## LLR: data
+<!-- _class: mock -->
 
-**"In Conflict" is worked out, not stored:**
+## Splt: what the guest sees
 
-```
-orderItem.status == Pending  AND  NOT orderItem.is_available  AND  NOT orderItem.override
-```
+<div class="mockrow">
+<img src="_assets/mockup-order-status.png" alt="Order status page mockup: the 86'd burger in a new Unavailable section, after Inquiry, and after the waiter's override">
+<div class="steps">
 
-`is_available` already comes back from `order.getOrder`. Un-86 the dish, and the item goes back to Pending on its own. The server checks it again on every write.
+**1. Item is 86'd**
+It moves to **Unavailable**. The fries are unaffected, and the guest can still pay for them.
 
-| New order-item field | Purpose |
-|---|---|
-| `override`, `overriddenBy`, `overriddenAt` | The **Override** tag, and who set it when |
-| `inquiryRequestedAt` | Set when the guest taps **Inquiry** |
-| `replacesItemId` | Links a replacement to the 86'd item, for metrics |
+**2. Guest taps Inquiry**
+The waiter is notified, and the buttons lock.
 
----
-
-## LLR: components and endpoints
-
-<div class="cols">
-<div>
-
-### Guest: order status
-- New **Conflict** section, with **Replace** / **Inquiry**
-- Pending list shows an **Override** tag
-- Menu opened from Replace knows the item being replaced
-
-### Waiter: approval
-- Inquiry request with an **Override** button
-
-</div>
-<div>
-
-### Changed
-- `order.getOrder`, `order.getRounds`: return the new fields
-- `menu.submitGuestOrder`: says **which** item is 86'd
-
-### New (tRPC mutations)
-| Mutation | Who |
-|---|---|
-| `order.replaceItem` | Guest |
-| `order.requestItemInquiry` | Guest |
-| `order.overrideItem` | Waiter |
+**3. Waiter overrides**
+It returns to **Pending Items**, tagged **Override**.
 
 </div>
 </div>
 
 <!--
-order.replaceItem: adds the new item and removes the 86'd one, in one transaction.
-order.requestItemInquiry: sets inquiryRequestedAt and notifies the waiter.
-order.overrideItem: sets the override fields and closes the inquiry.
-Unchanged: how staff 86 a dish, the is_available flag, the menu, waiter approval, the override itself.
+Mockup built on the current Splt order status page. Two new things: an Unavailable section for 86'd items, and Replace / Inquiry on each one. Replace opens the menu; backing out changes nothing.
+-->
+
+---
+
+<!-- _class: mock -->
+
+## SSPPOS Manager: what the waiter sees
+
+<img class="wide-mock" src="_assets/mockup-waiter-inquiry.png" alt="Orders page mockup: the guest's inquiry about the 86'd burger, with an Override button">
+
+The guest’s inquiry shows on the order in **Online orders waiting**, next to the 86’d item. **Override** keeps it in the order.
+
+<!--
+Mockup built on the current Orders page in SSPPOS Manager, where online orders are accepted or turned down. The inquiry includes the order number, the table and the item.
+-->
+
+---
+
+## SSPPOS backend: what changes
+
+<div class="cols">
+<div>
+
+### New endpoints
+| Endpoint | Called by |
+|---|---|
+| `order.replaceItem` | Guest |
+| `order.requestItemInquiry` | Guest |
+| `order.overrideItem` | Waiter |
+
+### Changed endpoints
+- `menu.submitGuestOrder`: error says **which** item
+- `order.getOrder`, `getRounds`: new fields
+
+</div>
+<div>
+
+### New fields on an order item
+| Field | Purpose |
+|---|---|
+| `override` | Waiter overrode the 86 |
+| `overriddenBy`, `overriddenAt` | Who, and when |
+| `inquiryRequestedAt` | Guest tapped **Inquiry** |
+| `replacesItemId` | Links a replacement, for metrics |
+
+</div>
+</div>
+
+<!--
+order.replaceItem swaps the 86'd item for a new one, in one transaction. order.requestItemInquiry notifies the waiter with the order, table and item. order.overrideItem overrides the item and closes the inquiry.
+
+"Unavailable" isn't stored: it's a Pending item whose is_available is false and that hasn't been overridden. Un-86 the dish and it goes back to Pending on its own.
 -->
 
 ---
@@ -442,29 +480,20 @@ Unchanged: how staff 86 a dish, the is_available flag, the menu, waiter approval
 | Case | What should happen |
 |---|---|
 | Dish un-86'd mid-replace | Item returns to Pending; Replace fails cleanly |
-| Replacement is 86'd too | Server rejects it |
+| Replacement is 86'd too | `order.replaceItem` rejects it |
 | Two guests act at once | One wins; the other sees the update |
-| Inquiry tapped twice | Second tap does nothing |
+| Guest sends an Inquiry | Both buttons lock until the waiter responds |
+| Guest backs out of Replace | Nothing changes; the item stays Unavailable |
+| Dish 86'd right after the guest adds it | Same flow: it moves to Unavailable |
+| Race: the 86 lands before the order request | Order fails, names the item, which moves to Unavailable |
 | Page is out of date | Server rejects stale writes |
-| An add-on runs out | Not covered: add-ons can’t be 86'd |
-
-<!--
-Open questions: can the guest send the rest of the order while an item is in Conflict (assumed yes)? What if the waiter won't override (maybe a Decline button)? What if the guest never acts? Should the page refresh on its own so an 86 shows without a reload?
--->
 
 ---
 
-## Test plan: how I'd know it works
+## After launch: how I'd know it worked
 
-| Level | What I'd test |
-|---|---|
-| **Unit** | The Conflict rule: every combination of status, `is_available` and `override` |
-| **Integration** | Replace is atomic: never both items, never neither. Override closes the inquiry |
-| **Concurrency** | 86 racing with Replace; two guests on one order |
-| **End-to-end** | 86 a dish in SSP Manager, reload Splt: the item is in Conflict |
-| **In a restaurant** | Do waiters notice inquiries in time? |
+The HLR's success measures:
 
-### After launch: the HLR's success measures
 - Fewer order-status errors caused by 86'd items
 - Fewer orders waiting on a waiter override
 - More 86'd items **replaced** rather than dropped
@@ -480,39 +509,67 @@ Open questions: can the guest send the rest of the order while an item is in Con
 
 ---
 
-## What it does, and for whom
+## Overview
 
-**For the owner:** one row per location per business day.
+<div class="cols3">
+<div class="card">
 
-| Order count | Subtotal | Tax | Tips | Total |
-|---|---|---|---|---|
+### Who it's for
+Restaurant owners who want to see how each location did each day.
 
-### Two decisions the brief left to me
-- **When does the day end?** At a per-location cutoff in the **location's own time zone**, not midnight UTC. A bar that closes at 2 a.m. counts those sales on the same day. DST gaps are handled.
-- **What counts as a sale?** An order with status **PAID**, created inside that business-day window.
+</div>
+<div class="card">
 
-Generating the same day again **replaces** the summary, so a late payment is just a re-run.
+### What it does
+Adds up each location's sales for the day: orders, subtotal, tax, tips and total.
+
+</div>
+<div class="card">
+
+### How a day counts
+Paid orders from the date's `since` filter, up to each location's own cutoff time, in its own time zone.
+
+</div>
+</div>
+
+<!--
+Two decisions the brief left to me:
+- When does the day end? At a per-location cutoff in the location's own time zone, not midnight UTC. A bar that closes at 2 a.m. counts those sales on the same day. DST gaps are handled.
+- What counts as a sale? An order with status PAID. The start comes from SSPPOS's `since` filter, set to the business date; orders created after the local cutoff are dropped.
+
+Known gap: the start of the day still relies on `since`, not the cutoff in the location's time zone. The fix is to pass the window's start time as `since`.
+
+Generating the same day again replaces the summary, so a late payment is just a re-run.
+-->
 
 ---
 
+<!-- _class: wide -->
+
 ## How it works
 
-```
- SSPPOS ──webhook──► POST /webhooks/ssp ──► verify X-SSP-Signature
-                                            │
-                                 store event (dedupe by EventId)
-                                            │
-                          background worker picks up the queue
-                                            │
-           installation.created ──► save installation + location time zone
-           installation.removed ──► mark installation Removed
+<h3 style="margin: 0 32px 4px;">Webhooks: store first, process later</h3>
 
- Generate summary ──► work out the day's window (time zone + cutoff)
-                  ──► GET /orders?status=PAID  (paged)
-                  ──► sum the totals ──► upsert EndOfDaySummaries
-```
+![w:1100](_assets/plugin-webhooks.svg)
 
-<p class="small">ASP.NET Core (.NET 10), SQLite + EF Core. Layers: Api · Presentation · Application · Domain · Infrastructure.</p>
+<h3 style="margin: 20px 32px 4px;">End-of-day summary</h3>
+
+<p style="text-align: left; margin: 0 32px;"><img src="_assets/plugin-summary.svg" width="760" alt="Generate event published, fetch PAID orders since the date, keep orders before the local cutoff, sum the totals, upsert the summary row, summary saved"></p>
+
+<div class="legend">
+<span class="key new">Green</span> The plugin’s steps
+<span class="key">Grey</span> Start and end
+<span class="key decision">Dashed</span> A decision
+</div>
+
+<!--
+Webhooks: SSPPOS calls the webhook. A bad signature gets a 401. A good one is stored (deduped by EventId) and answered with 200 straight away; a background worker processes it later, saving the installation and its time zone, or marking it Removed, then marks the event Processed.
+
+Summary: today a testing endpoint publishes a GenerateEndOfDaySummary internal event. Its observer pages through PAID orders using SSPPOS's `since` filter set to the business date, keeps the ones created before the location's cutoff (in its own time zone), sums them and upserts the row.
+
+Diagram sources: _assets/plugin-webhooks.mmd and _assets/plugin-summary.mmd.
+-->
+
 
 ---
 
@@ -560,36 +617,71 @@ Plus: a saved sample webhook payload → the installation is stored.
 
 ---
 
-## Learning the SDK
+<!-- _class: sdk -->
 
-<div class="cols3">
-<div>
+## The SDK: what slowed me down, and what would help
 
-### Easy
-- [e.g. Developer Portal "Send test webhook"]
-- [e.g. signed webhooks, clear headers]
+<div class="pairs">
+<div class="card problem">
 
-</div>
-<div>
-
-### Hard
-- **No end-of-day event:** the plugin has to decide when a day ends
-- Orders are filtered by `since` only, so the day's window is cut client-side
-- [ ]
+### Problem: hard to find things
+The plugin needed three things: webhook setup, signature checks and `GET /orders`. Each one took a lot of navigating to find.
 
 </div>
-<div>
+<div class="arrow-big">→</div>
+<div class="card fix">
 
-### What I'd improve
-- An `until` filter on `/orders`
-- The location's business-day cutoff in the API
-- [ ]
+### Fix: nested, general to specific
+High-level pages at the top. The deeper you go, the more specific it gets: **API → Orders → `GET /orders`**.
+
+</div>
+<div class="card problem">
+
+### Problem: incomplete schemas
+I couldn’t tell which fields could be `null`, so I had to guess while designing my DTOs.
+
+</div>
+<div class="arrow-big">→</div>
+<div class="card fix">
+
+### Fix: full schemas
+A complete schema for each payload, noting which fields are nullable or optional.
 
 </div>
 </div>
 
-### Next for the plugin
-Run each location's summary automatically at its cutoff · send it to the owner by email · handle refunds and voids
+<!--
+Smaller API gaps I hit while building: there's no end-of-day event, so the plugin decides when the day ends. /orders filters by `since` only, so the day's window is cut client-side; an `until` filter and the location's business-day cutoff in the API would help.
+
+Next for the plugin: run each location's summary automatically at its cutoff, send it to the owner by email, handle refunds and voids.
+-->
+
+---
+
+## What's next for the plugin
+
+<div class="cols">
+<div class="card">
+
+### Automatic end of day
+A background worker checks each location. Once its cutoff has passed, it creates that day's summary on its own. No one has to ask for it.
+
+</div>
+<div class="card">
+
+### Notify the owner
+When a summary is ready, send it to the owner by **email** or **Slack**, so they see the day's numbers without opening anything.
+
+</div>
+</div>
+
+<!--
+Both build on what's already there.
+
+Automatic end of day: the plugin already runs a background worker for the webhook queue. A second one would wake up regularly, find locations whose cutoff has passed in their own time zone and that have no summary for that day yet, and publish the same GenerateEndOfDaySummary event the testing endpoint publishes today.
+
+Notify the owner: once the summary row is saved, publish a "summary generated" event. An email or Slack observer picks it up and sends the numbers. Adding another channel later is just another observer.
+-->
 
 ---
 
@@ -600,8 +692,8 @@ Run each location's summary automatically at its cutoff · send it to the owner 
 | **Code (Track D plugin)** | Writing the code for the plugin | The design: what it does, how it's structured, and why |
 | **Research** | Looking things up while I worked | Deciding what was relevant and what to use |
 | **Edge cases** | Auditing my designs for cases I might have missed | Deciding which ones matter and how to handle them |
-| **Documentation** | Helping write the docs, including the Mermaid diagrams | The content and the decisions they describe |
-| **Presentation** | Drafting the slides and tightening my notes | Every claim, checked against my own code and write-ups |
+| **Documentation** | Helping write the docs and the README, and drawing the Mermaid diagrams | The content and the decisions they describe |
+| **Presentation** | Drafting the slides, and checking each slide against the code | What goes on each slide, and every claim in it |
 
 > AI helped me build faster and check my work. The thinking and the decisions are mine, and I can explain every one of them.
 
@@ -612,8 +704,8 @@ Run each location's summary automatically at its cutoff · send it to the owner 
 # Thank you
 
 ### My questions for you
-- [How do restaurants usually handle an 86 with orders already placed?]
-- [What do owners ask for most that SSPPOS doesn't do yet?]
-- [What does a typical week look like across the hats?]
+- **Where is SSPPOS today?** How many restaurants are live, and what’s the focus for the next year?
+- **Are there restaurants in the GTA?** I’d like to see one running SSPPOS during a real service.
+- **What does a restaurant visit look like?** Setup, training or troubleshooting, and how often would I be on site?
 
-<p class="small">Repo: [link]</p>
+<p class="small">Repo: <a href="https://github.com/Nathan-Dinh/SSPOS-Take-Home">github.com/Nathan-Dinh/SSPOS-Take-Home</a></p>
