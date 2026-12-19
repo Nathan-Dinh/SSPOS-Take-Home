@@ -6,8 +6,6 @@ public sealed class EndOfDaySummary
     public required int InstallationId { get; init; }
     public required int LocationId { get; init; }
     public required DateOnly BusinessDate { get; init; }
-    public required DateTime PeriodStartUtc { get; set; }
-    public required DateTime PeriodEndUtc { get; set; }
     public required int OrderCount { get; set; }
     public required decimal Subtotal { get; set; }
     public required decimal Tax { get; set; }

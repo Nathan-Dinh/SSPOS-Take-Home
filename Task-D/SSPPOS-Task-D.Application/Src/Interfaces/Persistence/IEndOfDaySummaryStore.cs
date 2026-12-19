@@ -4,8 +4,6 @@ public sealed record NewEndOfDaySummary(
     int InstallationId,
     int LocationId,
     DateOnly BusinessDate,
-    DateTime PeriodStartUtc,
-    DateTime PeriodEndUtc,
     int OrderCount,
     decimal Subtotal,
     decimal Tax,
