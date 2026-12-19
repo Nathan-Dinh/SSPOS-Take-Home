@@ -8,8 +8,7 @@ namespace SSPPOS_Task_D.Presentation.Src.Controllers;
 
 [ApiController]
 [Route("webhooks")]
-public sealed class WebhooksController(IUseCase<HandleWebhookRequest> handleWebhook)
-    : ControllerBase
+public sealed class WebhooksController(IUseCase<HandleWebhookRequest> handleWebhook) : ControllerBase
 {
     [XSspSignature]
     [HttpPost("ssp")]

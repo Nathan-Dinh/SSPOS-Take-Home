@@ -9,6 +9,6 @@ internal abstract class HttpClientBase(HttpClient httpClient)
     {
         var fullUrl = url.GetUrl();
         var payload = await httpClient.GetFromJsonAsync<SsposResponse<T>>(fullUrl, cancellationToken);
-        return payload.Data;
+        return payload!.Data;
     }
 }

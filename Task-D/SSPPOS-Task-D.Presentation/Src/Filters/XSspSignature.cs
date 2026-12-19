@@ -7,9 +7,9 @@ using SSPPOS_Task_D.Presentation.Src.Utils;
 
 namespace SSPPOS_Task_D.Presentation.Src.Filters;
 
-[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+// Can be attached on a class for method
+[AttributeUsage(AttributeTargets.Method)]
 internal sealed class XSspSignatureAttribute : TypeFilterAttribute<XSspSignatureFilter>;
-
 internal sealed class XSspSignatureFilter(IOptions<SsposWebhookConfig> options) : IAsyncAuthorizationFilter
 {
     private const string HeaderName = "X-SSP-Signature";
@@ -18,17 +18,18 @@ internal sealed class XSspSignatureFilter(IOptions<SsposWebhookConfig> options) 
         var request = context.HttpContext.Request;
 
         request.EnableBuffering();
+
+        // Auto cleanups
         using var ms = new MemoryStream();
         await request.Body.CopyToAsync(ms);
         request.Body.Position = 0;
 
-        var isValid = VerifySignature.VerifyXSSPSignature(
+        var isValid = SignatureUtils.VerifyXSspSignature(
             ms.ToArray(),
             request.Headers[HeaderName],
             options.Value.Webhook
         );
 
-        if (!isValid)
-            context.Result = new UnauthorizedResult();
+        if (!isValid) context.Result = new UnauthorizedResult();
     }
 }

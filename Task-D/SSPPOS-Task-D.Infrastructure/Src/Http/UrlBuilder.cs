@@ -6,8 +6,7 @@ internal sealed class UrlBuilder(string baseUrl)
 
     public string GetUrl()
     {
-        var parameters = query.Select(parameter =>
-            $"{Uri.EscapeDataString(parameter.Key)}={Uri.EscapeDataString(parameter.Value)}");
+        var parameters = query.Select(parameter => $"{parameter.Key}={parameter.Value}");
         return query.Count == 0 ? baseUrl : $"{baseUrl}?{string.Join('&', parameters)}";
     }
 
@@ -21,7 +20,6 @@ internal sealed class UrlBuilder(string baseUrl)
     {
         if (!query.ContainsKey(key))
             throw new KeyNotFoundException($"Query parameter '{key}' has not been added.");
-
         query[key] = value;
         return this;
     }

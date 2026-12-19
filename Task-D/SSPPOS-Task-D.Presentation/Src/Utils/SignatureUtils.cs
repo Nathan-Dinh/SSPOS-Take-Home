@@ -3,10 +3,10 @@ using System.Text;
 
 namespace SSPPOS_Task_D.Presentation.Src.Utils;
 
-internal sealed class VerifySignature
+internal sealed class SignatureUtils
 {
     // Signs the raw body with the secret and checks it matches the header signature.
-    public static bool VerifyXSSPSignature(byte[]? rawBody, string? signatureHeader, string? secret)
+    public static bool VerifyXSspSignature(byte[]? rawBody, string? signatureHeader, string? secret)
     {
         if (string.IsNullOrEmpty(secret) || rawBody is null || rawBody.Length == 0)
             return false;

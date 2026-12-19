@@ -8,20 +8,17 @@ using SSPPOS_Task_D.Application.Src.UseCase;
 namespace SSPPOS_Task_D.Presentation.Src.Controllers;
 
 public sealed record TriggerEndOfDaySummaryRequest(int InstallationId, int LocationId, DateOnly BusinessDate);
-
 [ApiController]
 [Route("testing")]
 public sealed class TestingController(IUseCase<PublishInternalEventsRequest> publishEvents) : ControllerBase
 {
     [HttpPost("end-of-day-summaries")]
-    public async Task<IActionResult> TriggerSummary(
-        [FromBody] TriggerEndOfDaySummaryRequest request,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> TriggerSummary([FromBody] TriggerEndOfDaySummaryRequest request, CancellationToken cancellationToken)
     {
-        var generateSummary = new GenerateEndOfDaySummaryDto(request.InstallationId, request.LocationId, request.BusinessDate);
-        await publishEvents.ExecuteAsync(
-            new PublishInternalEventsRequest([new InternalEvent(InternalEventNames.GenerateEndOfDaySummary, generateSummary)]),
-            cancellationToken);
+        GenerateEndOfDaySummaryDto generateSummary = new(request.InstallationId, request.LocationId, request.BusinessDate);
+        InternalEvent summaryEvent = new(InternalEventNames.GenerateEndOfDaySummary, generateSummary);
+        PublishInternalEventsRequest eventList = new([summaryEvent]);
+        await publishEvents.ExecuteAsync(eventList, cancellationToken);
         return Ok(generateSummary);
     }
 }

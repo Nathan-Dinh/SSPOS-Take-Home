@@ -18,23 +18,28 @@ internal sealed class WebhookEventStore(AppDbContext db) : IWebhookEventStore
         .Take(limit)
         .Select(e => new PendingWebhookEvent(e.EventId, e.EventType, e.Data))
         .ToListAsync(cancellationToken);
+
     public Task<bool> TryCreateAsync(
         NewWebhookEvent newEvent,
         CancellationToken cancellationToken
     ) => TryAppendAsync(newEvent.EventId, newEvent, from: null, WebhookStatus.Processing, null, cancellationToken);
+
     public Task<bool> TryRetryAsync(
         string eventId,
         CancellationToken cancellationToken
     ) => TryAppendAsync(eventId, null, WebhookStatus.Failed, WebhookStatus.Processing, null, cancellationToken);
+
     public Task<bool> MarkProcessedAsync(
         string eventId,
         CancellationToken cancellationToken
     ) => TryAppendAsync(eventId, null, WebhookStatus.Processing, WebhookStatus.Processed, null, cancellationToken);
+
     public Task<bool> MarkFailedAsync(
         string eventId,
         string error,
         CancellationToken cancellationToken
     ) => TryAppendAsync(eventId, null, WebhookStatus.Processing, WebhookStatus.Failed, error, cancellationToken);
+
     private async Task<bool> TryAppendAsync(
         string eventId,
         NewWebhookEvent? newEvent,
