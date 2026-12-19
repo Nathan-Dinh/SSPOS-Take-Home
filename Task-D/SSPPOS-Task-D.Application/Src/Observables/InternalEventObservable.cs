@@ -8,7 +8,8 @@ internal sealed class InternalEventObservable(IEnumerable<IInternalEventObserver
     private readonly ILookup<string, IInternalEventObserver> observersByType =
         observers.ToLookup(observer => observer.EventType);
 
-    public IReadOnlyCollection<string> EventTypes => [.. observersByType.Select(group => group.Key)];
+    public IReadOnlyCollection<string> EventTypes
+        => [.. observersByType.Select(group => group.Key)];
     public async Task PublishAsync(IReadOnlyList<InternalEvent> events, CancellationToken cancellationToken)
     {
         foreach (var internalEvent in events)

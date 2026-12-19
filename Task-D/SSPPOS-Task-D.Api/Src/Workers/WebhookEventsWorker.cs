@@ -1,5 +1,6 @@
 using SSPPOS_Task_D.Application.Src.Interfaces;
 using SSPPOS_Task_D.Application.Src.Interfaces.Messaging;
+using SSPPOS_Task_D.Application.Src.Setup.Extensions;
 using SSPPOS_Task_D.Application.Src.UseCase;
 
 namespace SSPPOS_Task_D.Api.Src.Workers;
@@ -16,12 +17,9 @@ internal sealed class WebhookEventsWorker(
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            int processed;
-            using (var scope = scopeFactory.CreateScope())
-            {
-                var processEvents = scope.ServiceProvider.GetRequiredService<IUseCase<ProcessWebhookEventsRequest, int>>();
-                processed = await processEvents.ExecuteAsync(new ProcessWebhookEventsRequest(BatchSize), stoppingToken);
-            }
+            var processed = await scopeFactory.ExecuteInScopeAsync(services =>
+                services.GetRequiredService<IUseCase<ProcessWebhookEventsRequest, int>>()
+                    .ExecuteAsync(new ProcessWebhookEventsRequest(BatchSize), stoppingToken));
 
             var queueMightHaveMore = processed == BatchSize;
             if (queueMightHaveMore) continue;

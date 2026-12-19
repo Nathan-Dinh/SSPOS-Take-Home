@@ -9,7 +9,7 @@ using SSPPOS_Task_D.Domain.Src.BusinessDays;
 namespace SSPPOS_Task_D.Application.Src.Observables.Observers.EndOfDaySummaries;
 
 internal sealed class GenerateEndOfDaySummaryObserver(IServiceScopeFactory scopeFactory)
-    : InternalEventObserver<GenerateEndOfDaySummaryDto>(scopeFactory)
+    : InternalEventObserverBase<GenerateEndOfDaySummaryDto>(scopeFactory)
 {
     public override string EventType => InternalEventNames.GenerateEndOfDaySummary;
     protected override async Task HandleAsync(

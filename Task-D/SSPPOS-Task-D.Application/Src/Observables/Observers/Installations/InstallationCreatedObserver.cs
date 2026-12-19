@@ -7,7 +7,7 @@ using SSPPOS_Task_D.Domain.Src.Entities;
 
 namespace SSPPOS_Task_D.Application.Src.Observables.Observers.Installations;
 
-internal sealed class InstallationCreatedObserver(IServiceScopeFactory scopeFactory) : WebhookEventObserver<InstallationCreatedDto>(scopeFactory)
+internal sealed class InstallationCreatedObserver(IServiceScopeFactory scopeFactory) : WebhookEventObserverBase<InstallationCreatedDto>(scopeFactory)
 {
     public override WebhookEventType EventType => WebhookEventType.InstallationCreated;
     protected override async Task HandleAsync(
@@ -21,6 +21,7 @@ internal sealed class InstallationCreatedObserver(IServiceScopeFactory scopeFact
             ?? throw new InvalidOperationException($"Installation {data.InstallationId} has no organization_id.");
 
         var locationStore = services.GetRequiredService<ILocationStore>();
+
         if (!await locationStore.ExistsAsync(locationId, cancellationToken))
         {
             var location = await services.GetRequiredService<ISsposClient>()
@@ -35,6 +36,7 @@ internal sealed class InstallationCreatedObserver(IServiceScopeFactory scopeFact
                     location.UpdatedAt.UtcDateTime),
                 cancellationToken);
         }
+
         await services.GetRequiredService<IInstallationStore>().UpsertAsync(
             new NewInstallation(
                 data.InstallationId,
@@ -43,8 +45,6 @@ internal sealed class InstallationCreatedObserver(IServiceScopeFactory scopeFact
                 locationId,
                 data.IsTrial,
                 data.TrialEndsAt?.UtcDateTime
-            ),
-            cancellationToken
-        );
+            ), cancellationToken);
     }
 }

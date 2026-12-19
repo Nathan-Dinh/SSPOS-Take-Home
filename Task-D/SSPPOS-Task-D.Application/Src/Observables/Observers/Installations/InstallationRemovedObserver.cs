@@ -7,7 +7,7 @@ using SSPPOS_Task_D.Domain.Src.Entities;
 namespace SSPPOS_Task_D.Application.Src.Observables.Observers.Installations;
 
 internal sealed class InstallationRemovedObserver(IServiceScopeFactory scopeFactory)
-    : WebhookEventObserver<InstallationRemovedDto>(scopeFactory)
+    : WebhookEventObserverBase<InstallationRemovedDto>(scopeFactory)
 {
     public override WebhookEventType EventType => WebhookEventType.InstallationRemoved;
 

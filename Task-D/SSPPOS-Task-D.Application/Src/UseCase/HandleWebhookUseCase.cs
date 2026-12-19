@@ -19,37 +19,41 @@ internal sealed class HandleWebhookUseCase(
             || webhook.EventType is not { } eventType)
             return;
 
-        if (await eventStore.TryCreateAsync(
-            new NewWebhookEvent(
+        NewWebhookEvent newEvent = new(
                 webhook.EventId,
                 eventType,
                 webhook.InstallationId,
                 webhook.TimeStamp.UtcDateTime,
                 webhook.Data.GetRawText()
-            ),
-            cancellationToken)) signal.Notify();
+            );
+
+        if (await eventStore.TryCreateAsync(newEvent, cancellationToken))
+            signal.Notify();
     }
 }
 
 internal sealed class WebhookEventSignal : IWebhookEventSignal
 {
+    // A thread-safe queue of bool values
     private readonly Channel<bool> channel = Channel.CreateBounded<bool>(
-        new BoundedChannelOptions(1)
+        new BoundedChannelOptions(1) // The queue holds at most 1 item
         {
-            FullMode = BoundedChannelFullMode.DropWrite,
-            SingleReader = true,
+            FullMode = BoundedChannelFullMode.DropWrite, // extra writes are silently ignored
+            SingleReader = true, // Only one consumer reads from the channel
         });
 
-    public void Notify() => channel.Writer.TryWrite(true);
+    public void Notify() => channel.Writer.TryWrite(true); // Writes to true into the channel
 
     public async Task WaitAsync(TimeSpan timeout, CancellationToken cancellationToken)
     {
+        // Likes the timer to the cancellationToken to prevent ophaned process
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeoutCts.CancelAfter(timeout);
+        timeoutCts.CancelAfter(timeout); // Sets the timout 
         try
         {
+            // Adds this process to the cancellation chain. So if the timer runs out. This process is also cancelled
             await channel.Reader.WaitToReadAsync(timeoutCts.Token);
-            channel.Reader.TryRead(out _);
+            channel.Reader.TryRead(out _); // Basic read 
         }
         catch (OperationCanceledException)
         {

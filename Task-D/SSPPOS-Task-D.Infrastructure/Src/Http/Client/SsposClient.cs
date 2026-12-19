@@ -1,19 +1,12 @@
-using System.Globalization;
-using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using SSPPOS_Task_D.Application.Src.Dto.Sspos;
 using SSPPOS_Task_D.Application.Src.Interfaces.External;
+using SSPPOS_Task_D.Infrastructure.Src.Http.Base;
 using static SSPPOS_Task_D.Infrastructure.Src.Constants.SsposConstants;
 
 namespace SSPPOS_Task_D.Infrastructure.Src.Http.Client;
 
-internal sealed class SsposResponse<T>
-{
-    [JsonPropertyName("data")]
-    public T Data { get; set; }
-}
-
-internal sealed class SsposClient(HttpClient httpClient, ILogger<SsposClient> logger) : HttpClientBase(httpClient), ISsposClient
+internal sealed class SsposClient(HttpClient httpClient, ILogger<SsposClient> logger) : SsposHttpClientBase(httpClient), ISsposClient
 {
     public Task<SsposInstallationDto?> GetInstallationAsync(CancellationToken cancellationToken) =>
         GetAsync<SsposInstallationDto>(new UrlBuilder("installation"), cancellationToken);

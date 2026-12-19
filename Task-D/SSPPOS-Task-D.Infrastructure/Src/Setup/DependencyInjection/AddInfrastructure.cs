@@ -31,10 +31,12 @@ public static class DependencyInjection
             var connectionStrings = sp.GetRequiredService<IOptions<ConnectionStringConfig>>().Value;
             o.UseSqlite(connectionStrings.Default);
         });
+
         services.AddScoped<IWebhookEventStore, WebhookEventStore>();
         services.AddScoped<IInstallationStore, InstallationStore>();
         services.AddScoped<ILocationStore, LocationStore>();
         services.AddScoped<IEndOfDaySummaryStore, EndOfDaySummaryStore>();
+
         services.AddHttpClient<ISsposClient, SsposClient>((sp, client) =>
         {
             var ssposApi = sp.GetRequiredService<IOptions<SsposApiConfig>>().Value;
