@@ -3,7 +3,7 @@
 ## Current flow
 
 ```mermaid
-flowchart TD
+flowchart LR
     A(["Guest orders from the online menu"]) --> B["Guest submits the order and gets an order code"]
     B --> C["Guest enters the code on the Splt website"]
     C --> H["Homepage: pay, order more items, or track order status"]
@@ -25,7 +25,7 @@ When an item in **Pending items** on Splt's order status page is 86'd, the guest
 - **HLR-4:** **Inquiry** asks the waiter to override the item, for when the kitchen can still make it. If the waiter agrees, the item goes back to **Pending items** with an **Override** tag. If they decline, it stays in **Conflict** and the guest is told, so they can choose **Replace** instead.
 
 ```mermaid
-flowchart TD
+flowchart LR
     A(["Guest orders from the online menu"]) --> B["Guest submits the order and gets an order code"]
     B --> E["Guest enters the code on the Splt website"]
     E --> H["Homepage: pay, order more items, or track order status"]

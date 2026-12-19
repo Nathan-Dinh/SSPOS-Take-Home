@@ -114,9 +114,21 @@ Starts the API on `http://localhost:5000` and, if it's set up, ngrok. When ngrok
 ### 4. Test (option 4)
 
 1. **Send installation.created:** saves an installation and its location. This calls the real SSP API, so it needs a valid API key and location ID.
-2. **Send end-of-day summary:** enter the installation ID, location ID and business date.
-3. **Recent webhook events:** shows whether each webhook was processed or failed.
+2. **Send end-of-day summary:** enter the installation ID, location ID and business date. The console shows the order count and totals once the summary is built.
+3. **Recent webhook events** and **Recent end-of-day summaries:** list the latest of each.
+
+The console remembers the IDs you last entered and offers them as defaults.
 
 ### When you're done
 
 Choose **Stop everything** (option 2), or **q** to quit. The console offers to stop anything still running.
+
+### Without the menu
+
+```
+Task-D/_scripts/dev-console.sh start      # start the API and ngrok
+Task-D/_scripts/dev-console.sh stop       # stop them
+Task-D/_scripts/dev-console.sh status     # API, ngrok, secrets, database and tools
+Task-D/_scripts/dev-console.sh events     # recent webhook events
+Task-D/_scripts/dev-console.sh summaries  # recent end-of-day summaries
+```

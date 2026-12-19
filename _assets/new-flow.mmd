@@ -1,0 +1,18 @@
+flowchart LR
+    A(["Guest tracks<br/>order on Splt"]) --> Q["Pending item<br/>86'd?"]
+    Q -->|"No"| S["Guest<br/>notifies<br/>waiter"]
+    Q -->|"Yes"| C["Moves to<br/>Conflict<br/><b>HLR-1</b>"]
+    C --> D["Replace or<br/>Inquiry?<br/><b>HLR-2</b>"]
+    D -->|"Replace"| R["Picks a<br/>new item<br/><b>HLR-3</b>"]
+    D -->|"Inquiry"| O["Waiter<br/>overrides<br/><b>HLR-4</b>"]
+    R --> N["Back to<br/>Pending"]
+    O --> N
+    N --> S
+    S --> W(["Waiter approves,<br/>sent to kitchen"])
+
+    classDef new fill:#e6f4ea,stroke:#2e7d32,color:#000
+    classDef decision fill:#fbfbf8,stroke:#14213d,stroke-dasharray:6 4,color:#000
+    classDef newDecision fill:#e6f4ea,stroke:#2e7d32,stroke-dasharray:6 4,color:#000
+    class C,R,O,N new
+    class Q decision
+    class D newDecision
