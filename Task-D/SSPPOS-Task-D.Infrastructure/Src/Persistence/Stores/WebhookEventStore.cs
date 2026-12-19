@@ -22,33 +22,50 @@ internal sealed class WebhookEventStore(AppDbContext db) : IWebhookEventStore
     public Task<bool> TryCreateAsync(
         NewWebhookEvent newEvent,
         CancellationToken cancellationToken
-    ) => TryAppendAsync(newEvent.EventId, newEvent, from: null, WebhookStatus.Processing, null, cancellationToken);
+    ) => TryAppendAsync(
+        newEvent.EventId,
+        newEvent,
+        new Transition(From: null, To: WebhookStatus.Processing),
+        cancellationToken);
 
     public Task<bool> TryRetryAsync(
         string eventId,
         CancellationToken cancellationToken
-    ) => TryAppendAsync(eventId, null, WebhookStatus.Failed, WebhookStatus.Processing, null, cancellationToken);
+    ) => TryAppendAsync(
+        eventId,
+        newEvent: null,
+        new Transition(From: WebhookStatus.Failed, To: WebhookStatus.Processing),
+        cancellationToken);
 
     public Task<bool> MarkProcessedAsync(
         string eventId,
         CancellationToken cancellationToken
-    ) => TryAppendAsync(eventId, null, WebhookStatus.Processing, WebhookStatus.Processed, null, cancellationToken);
+    ) => TryAppendAsync(
+        eventId,
+        newEvent: null,
+        new Transition(From: WebhookStatus.Processing, To: WebhookStatus.Processed),
+        cancellationToken);
 
     public Task<bool> MarkFailedAsync(
         string eventId,
         string error,
         CancellationToken cancellationToken
-    ) => TryAppendAsync(eventId, null, WebhookStatus.Processing, WebhookStatus.Failed, error, cancellationToken);
+    ) => TryAppendAsync(
+        eventId,
+        newEvent: null,
+        new Transition(From: WebhookStatus.Processing, To: WebhookStatus.Failed, Error: error),
+        cancellationToken);
 
+    private readonly record struct Transition(WebhookStatus? From, WebhookStatus To, string? Error = null);
     private async Task<bool> TryAppendAsync(
         string eventId,
         NewWebhookEvent? newEvent,
-        WebhookStatus? from,
-        WebhookStatus to,
-        string? error,
+        Transition transition,
         CancellationToken cancellationToken
     )
     {
+        var (from, to, error) = transition;
+
         var latest = await db.WebhookDeliveries
             .AsNoTracking()
             .Where(e => e.EventId == eventId)
