@@ -38,6 +38,12 @@ namespace SSPPOS_Task_D.Infrastructure.Migrations
                     b.Property<int>("OrderCount")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime>("PeriodEndUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PeriodStartUtc")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("Subtotal")
                         .HasColumnType("TEXT");
 

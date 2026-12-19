@@ -33,6 +33,8 @@ internal sealed class EndOfDaySummaryStore(AppDbContext db) : IEndOfDaySummarySt
                 InstallationId = summary.InstallationId,
                 LocationId = summary.LocationId,
                 BusinessDate = summary.BusinessDate,
+                PeriodStartUtc = summary.PeriodStartUtc,
+                PeriodEndUtc = summary.PeriodEndUtc,
                 OrderCount = summary.OrderCount,
                 Subtotal = summary.Subtotal,
                 Tax = summary.Tax,
@@ -44,6 +46,8 @@ internal sealed class EndOfDaySummaryStore(AppDbContext db) : IEndOfDaySummarySt
         }
         else
         {
+            existing.PeriodStartUtc = summary.PeriodStartUtc;
+            existing.PeriodEndUtc = summary.PeriodEndUtc;
             existing.OrderCount = summary.OrderCount;
             existing.Subtotal = summary.Subtotal;
             existing.Tax = summary.Tax;
