@@ -48,23 +48,30 @@ SSP uses tRPC (`/api/trpc/<router>.<procedure>`). The four page-load calls are b
 
 ## Future state
 
-### Splt (guest frontend)
+### Splt
 
-- New **Unavailable** section for 86'd items, separate from **Pending Items**.
-- Two buttons on each item: **Replace** opens the menu and calls `order.replaceItem`. **Inquiry** calls `order.requestItemInquiry`.
-- An **Override** tag on pending items the waiter overrode.
+- Shows 86'd items in their own **Unavailable** section.
+- Lets the guest **Replace** the item or ask the waiter (**Inquiry**).
+- Marks items the waiter overrode.
 
 ![Order status page mockup: the 86'd burger in a new Unavailable section, after Inquiry, and after the waiter's override](../../../_assets/mockup-order-status.png)
 
 <sub>Source: `_assets/mockup-order-status.html`</sub>
 
-- The 86'd burger moves to **Unavailable**; the fries stay in **Pending Items**. The guest can still pay for the rest.
-- After **Inquiry**, the buttons are disabled and the card shows "Waiter notified".
-- If the waiter overrides it, it goes back to **Pending Items** with an **Override** tag.
+1. **Item is 86'd:** the burger moves to **Unavailable**, and the guest is asked to act. The fries are unaffected, and the guest can still pay for them.
+2. **Guest taps Inquiry:** the waiter is notified, and the buttons lock so the guest can't send a second request.
+3. **Waiter overrides:** the burger returns to **Pending Items**, tagged **Override**.
 
-The waiter sees: `Table 12 asks about Classic Smash Burger (86'd)  [ Override ]`
+### SSPPOS Manager
 
-### SSP backend (API)
+- Shows the guest's inquiry on the order in **Online orders waiting**, next to the 86'd item.
+- Lets the waiter **Override** the item, so it stays in the order.
+
+![Orders page mockup: the guest's inquiry about the 86'd burger, with an Override button](../../../_assets/mockup-waiter-inquiry.png)
+
+<sub>Mockup built on the current Orders page. Source: `_assets/mockup-waiter-inquiry.html`</sub>
+
+### SSPPOS backend (API)
 
 **New endpoints**
 
@@ -79,15 +86,15 @@ The waiter sees: `Table 12 asks about Classic Smash Burger (86'd)  [ Override ]`
 - `menu.submitGuestOrder`: its error says **which** item is 86'd.
 - `order.getOrder`, `order.getRounds`: return the new fields.
 
-**Data**
+**New fields on an order item**
 
-- New fields on an order item: `override`, `overriddenBy`, `overriddenAt`, `inquiryRequestedAt`, and `replacesItemId` for metrics.
-- "Unavailable" isn't stored. It's worked out: a **Pending** item whose `is_available` is `false` and that hasn't been overridden.
-
-### SSP Waiter (waiter app)
-
-- New inquiry request with an **Override** button, which calls `order.overrideItem`.
-**Unchanged:** how staff 86 a dish, the `is_available` flag, the menu, waiter approval.
+| Field | Type | Purpose |
+|---|---|---|
+| `override` | bool | The waiter overrode the 86 |
+| `overriddenBy` | waiter ID | Who overrode it |
+| `overriddenAt` | timestamp | When |
+| `inquiryRequestedAt` | timestamp | When the guest tapped **Inquiry** |
+| `replacesItemId` | order item ID | The 86'd item a replacement took the place of (for metrics) |
 
 ### Edge cases
 
@@ -96,16 +103,8 @@ The waiter sees: `Table 12 asks about Classic Smash Burger (86'd)  [ Override ]`
 | Dish un-86'd mid-replace | Item returns to Pending; Replace fails cleanly |
 | Replacement is 86'd too | `order.replaceItem` rejects it |
 | Two guests act at once | One wins; the other sees the update |
-| Inquiry tapped twice | Second tap does nothing |
+| Guest sends an Inquiry | **Replace** and **Inquiry** lock until the waiter responds. A second request does nothing. |
+| Guest backs out of Replace | Nothing changes. The item stays in **Unavailable**. |
+| Dish 86'd right after the guest adds it | Same flow: the item moves to **Unavailable** |
+| Race: the 86 lands before the order request | The order request fails, the error names the item, and it moves to **Unavailable** |
 | Page is out of date | Server rejects stale writes |
-
-### Test plan
-
-| Level | Test |
-|---|---|
-| Unit | The unavailable rule, every combination |
-| Integration | `order.replaceItem` is atomic; `order.overrideItem` closes the inquiry |
-| Integration | `menu.submitGuestOrder`'s error names the right 86'd items |
-| Concurrency | 86 racing with Replace; two guests at once |
-| End-to-end | 86 a dish in SSP Manager, reload Splt: the item is in Unavailable |
-| In a restaurant | Do waiters notice inquiries in time? |
