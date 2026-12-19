@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Order status mockup: unavailable item</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 48px 48px;
+    background: #0b0b0b; color: #e5e7eb;
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  .screens { display: flex; gap: 56px; align-items: flex-start; }
+  .screen { width: 544px; }
+  .caption { font-size: 15px; color: #9ca3af; margin: 0 0 16px; letter-spacing: .02em; }
+  .caption b { color: #f9fafb; }
+
+  .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .back { width: 36px; height: 36px; border: 1px solid #3f3f46; border-radius: 8px; display: grid; place-items: center; color: #e5e7eb; }
+  .title { font-weight: 700; font-size: 17px; color: #f9fafb; }
+  .sub { font-size: 12px; color: #9ca3af; }
+  .top-right { margin-left: auto; display: flex; gap: 22px; font-size: 13px; color: #9ca3af; align-items: center; }
+  .live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; margin-right: 6px; }
+
+  .card { border: 1px solid #2a3140; border-radius: 12px; background: #000; margin-bottom: 16px; overflow: hidden; }
+
+  .banner { background: linear-gradient(90deg, #dc2626, #ea580c); padding: 18px 18px; display: flex; gap: 16px; align-items: center; }
+  .banner .icon { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; font-size: 26px; color: #fff; }
+  .banner h2 { margin: 0; font-size: 19px; color: #fff; display: flex; gap: 8px; align-items: center; }
+  .pill { font-size: 12px; font-weight: 600; background: rgba(255,255,255,.25); border-radius: 999px; padding: 3px 9px; }
+  .banner p { margin: 4px 0 0; font-size: 13px; color: #fff; }
+  .banner-body { background: #1e2533; padding: 4px 16px; font-size: 13px; }
+  .row { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid #2f3747; color: #9ca3af; }
+  .row:first-child { border-top: none; }
+  .row b { color: #f9fafb; }
+
+  .section { padding: 14px 16px 16px; }
+  .section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .section-head h3 { margin: 0; font-size: 15px; }
+  .tag { font-size: 11px; font-weight: 600; border-radius: 4px; padding: 3px 7px; }
+  .count { margin-left: auto; font-size: 13px; }
+
+  .unavail { border: 1.5px solid #ef4444; background: #1a0b0b; }
+  .unavail h3, .unavail .count { color: #f87171; }
+  .tag.soldout { background: #7f1d1d; color: #fecaca; }
+  .new-badge { position: absolute; transform: translate(380px, -30px); }
+
+  .item { border: 1px solid #3a4252; background: #222833; border-radius: 10px; padding: 14px 16px; }
+  .item-top { display: flex; justify-content: space-between; font-weight: 700; color: #f9fafb; font-size: 15px; }
+  .item-top .price { font-weight: 700; }
+  .struck { color: #9ca3af; text-decoration: line-through; }
+  .msg { font-size: 13px; color: #d1d5db; margin: 10px 0 14px; line-height: 1.45; }
+  .btns { display: flex; gap: 10px; }
+  .btn { flex: 1; text-align: center; font-size: 14px; font-weight: 600; padding: 10px 0; border-radius: 8px; }
+  .btn.primary { background: #f9fafb; color: #111827; }
+  .btn.secondary { border: 1px solid #f59e0b; color: #fbbf24; }
+  .btn.disabled { background: #2a2f38; color: #6b7280; border: 1px solid #2a2f38; }
+  .notified { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #fbbf24; background: #2a2210; border: 1px solid #5b4612; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; }
+  .cat { font-size: 12px; color: #6b7280; margin-top: 12px; }
+
+  .summary { padding: 14px 16px; }
+  .summary h3 { margin: 0 0 12px; font-size: 15px; color: #f9fafb; }
+  .sum-row { display: flex; justify-content: space-between; font-size: 13px; color: #9ca3af; padding: 6px 0; }
+  .sum-row.total { border-top: 1px solid #2f3747; margin-top: 6px; padding-top: 12px; font-size: 16px; color: #f9fafb; font-weight: 700; }
+
+  .action { border: 1px solid #2a2f38; border-radius: 8px; padding: 12px; text-align: center; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+  .action.orange { color: #fb923c; background: #141210; }
+  .action.pay { background: #2a2f38; color: #6b7280; }
+
+  .note { border-left: 3px solid #f59e0b; padding: 2px 0 2px 10px; font-size: 12px; color: #9ca3af; margin: -6px 0 16px; }
+
+  .qty { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid #3a4252; }
+  .stepper { display: flex; align-items: center; gap: 14px; font-size: 14px; color: #f9fafb; }
+  .stepper span.b { width: 30px; height: 30px; border-radius: 6px; background: #2a303b; display: grid; place-items: center; color: #9ca3af; }
+  .remove { border: 1px solid #7f1d1d; color: #f87171; font-size: 13px; font-weight: 600; border-radius: 6px; padding: 6px 12px; }
+  .pending { border-color: #f59e0b; background: #140d05; }
+  .pending h3, .pending .count { color: #fb923c; }
+  .tag.editable { background: #3b2410; color: #fb923c; }
+  .tag.added { background: #334155; color: #cbd5e1; }
+  .tag.override { background: #14532d; color: #bbf7d0; }
+  .item + .item { margin-top: 12px; }
+  .action.pay-on { background: #f9fafb; color: #111827; }
+</style>
+</head>
+<body>
+<div class="screens">
+
+  <!-- Screen 1: the item has been 86'd -->
+  <div class="screen">
+    <p class="caption"><b>1. The burger is 86'd</b> &nbsp;·&nbsp; it moves to Unavailable; the fries stay in Pending</p>
+
+    <div class="topbar">
+      <div class="back">←</div>
+      <div><div class="title">Order Status</div><div class="sub">workzo</div></div>
+      <div class="top-right"><span class="live">Live</span><span>EN</span><span>Help</span></div>
+    </div>
+
+    <div class="card">
+      <div class="banner">
+        <div class="icon">!</div>
+        <div>
+          <h2>Action needed <span class="pill">1 item</span></h2>
+          <p>1 item is sold out. Replace it or ask your waiter.<br>Your other item is unaffected.</p>
+        </div>
+      </div>
+      <div class="banner-body">
+        <div class="row"><span>Order #BAMZN3KT</span><span>Online</span></div>
+      </div>
+    </div>
+
+    <div class="card unavail">
+      <div class="section">
+        <div class="section-head">
+          <h3>Unavailable</h3>
+          <span class="tag soldout">New</span>
+          <span class="count">1 item</span>
+        </div>
+        <div class="item">
+          <div class="item-top"><span>Classic Smash Burger</span><span class="struck">$44.00</span></div>
+          <div class="msg"><span class="tag soldout">Sold out</span>&nbsp; The kitchen just ran out of this. It won't be sent until you choose.</div>
+          <div class="btns">
+            <div class="btn primary">Replace</div>
+            <div class="btn secondary">Inquiry</div>
+          </div>
+          <div class="cat">Appetizers</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card pending">
+      <div class="section">
+        <div class="section-head">
+          <h3>Pending Items</h3>
+          <span class="tag editable">Editable</span>
+          <span class="count">1 item</span>
+        </div>
+        <div class="item">
+          <div class="item-top"><span>Fries</span><span>$8.00</span></div>
+          <div style="margin-top:10px"><span class="tag added">Added to order</span></div>
+          <div class="qty">
+            <div class="stepper"><span class="b">−</span>1<span class="b">+</span></div>
+            <div class="remove">Remove</div>
+          </div>
+          <div class="cat">Sides</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card summary">
+      <h3>$ Summary</h3>
+      <div class="sum-row"><span>Subtotal</span><span>$8.00</span></div>
+      <div class="sum-row total"><span>Total</span><span>$9.04</span></div>
+    </div>
+    <p class="note">The sold-out item no longer counts toward the total.</p>
+
+    <div class="action orange">+ Order More Items</div>
+    <div class="action pay-on">Go to Payment</div>
+  </div>
+
+  <!-- Screen 2: after the guest taps Inquiry -->
+  <div class="screen">
+    <p class="caption"><b>2. After tapping Inquiry</b> &nbsp;·&nbsp; the waiter is notified</p>
+
+    <div class="topbar">
+      <div class="back">←</div>
+      <div><div class="title">Order Status</div><div class="sub">workzo</div></div>
+      <div class="top-right"><span class="live">Live</span><span>EN</span><span>Help</span></div>
+    </div>
+
+    <div class="card unavail">
+      <div class="section">
+        <div class="section-head">
+          <h3>Unavailable</h3>
+          <span class="count">1 item</span>
+        </div>
+        <div class="item">
+          <div class="item-top"><span>Classic Smash Burger</span><span class="struck">$44.00</span></div>
+          <div class="msg"><span class="tag soldout">Sold out</span>&nbsp; The kitchen just ran out of this. It won't be sent until you choose.</div>
+          <div class="notified">● Waiter notified. They'll let you know if the kitchen can still make it.</div>
+          <div class="btns">
+            <div class="btn disabled">Replace</div>
+            <div class="btn disabled">Inquiry</div>
+          </div>
+          <div class="cat">Appetizers</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="caption" style="margin-top:28px"><b>3. If the waiter overrides it</b> &nbsp;·&nbsp; it goes back to Pending Items</p>
+
+    <div class="card pending">
+      <div class="section">
+        <div class="section-head">
+          <h3>Pending Items</h3>
+          <span class="tag editable">Editable</span>
+          <span class="count">2 items</span>
+        </div>
+        <div class="item">
+          <div class="item-top"><span>Classic Smash Burger</span><span>$44.00</span></div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <span class="tag added">Added to order</span>
+            <span class="tag override">Override</span>
+          </div>
+          <div class="cat">Appetizers</div>
+        </div>
+        <div class="item">
+          <div class="item-top"><span>Fries</span><span>$8.00</span></div>
+          <div style="margin-top:10px"><span class="tag added">Added to order</span></div>
+          <div class="qty">
+            <div class="stepper"><span class="b">−</span>1<span class="b">+</span></div>
+            <div class="remove">Remove</div>
+          </div>
+          <div class="cat">Sides</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
